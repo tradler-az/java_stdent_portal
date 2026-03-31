@@ -1,0 +1,215 @@
+package com.chuka.srms.dao.db;
+
+import com.chuka.srms.dao.ExaminationResultDao;
+import com.chuka.srms.model.ExaminationResult;
+import com.chuka.srms.util.DatabaseConnection;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class ExaminationResultDAOImpl implements ExaminationResultDao {
+
+    @Override
+    public void addExaminationResult(ExaminationResult result) throws Exception {
+        String query = "INSERT INTO examination_results (result_id, enrollment_id, score, grade, exam_date) VALUES (?, ?, ?, ?, ?)";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, result.getResultId());
+            pstmt.setString(2, result.getEnrollmentId());
+            pstmt.setDouble(3, result.getScore());
+            pstmt.setString(4, result.getGrade());
+            pstmt.setDate(5, Date.valueOf(result.getExamDate()));
+            pstmt.executeUpdate();
+        }
+    }
+
+    @Override
+    public void updateExaminationResult(ExaminationResult result) throws Exception {
+        String query = "UPDATE examination_results SET enrollment_id = ?, score = ?, grade = ?, exam_date = ? WHERE result_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, result.getEnrollmentId());
+            pstmt.setDouble(2, result.getScore());
+            pstmt.setString(3, result.getGrade());
+            pstmt.setDate(4, Date.valueOf(result.getExamDate()));
+            pstmt.setString(5, result.getResultId());
+            pstmt.executeUpdate();
+        }
+    }
+
+    @Override
+    public void deleteExaminationResult(String resultId) throws Exception {
+        String query = "DELETE FROM examination_results WHERE result_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, resultId);
+            pstmt.executeUpdate();
+        }
+    }
+
+    @Override
+    public Optional<ExaminationResult> getExaminationResultById(String resultId) throws Exception {
+        String query = "SELECT * FROM examination_results WHERE result_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, resultId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRowToExaminationResult(rs));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public List<ExaminationResult> getAllExaminationResults() throws Exception {
+        List<ExaminationResult> results = new ArrayList<>();
+        String query = "SELECT * FROM examination_results";
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(query)) {
+            while (rs.next()) {
+                results.add(mapRowToExaminationResult(rs));
+            }
+        }
+        return results;
+    }
+
+    @Override
+    public List<ExaminationResult> getResultsByStudent(String studentId) throws Exception {
+        List<ExaminationResult> results = new ArrayList<>();
+        String query = "SELECT er.* FROM examination_results er " +
+                      "JOIN enrollments e ON er.enrollment_id = e.enrollment_id " +
+                      "WHERE e.student_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, studentId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapRowToExaminationResult(rs));
+                }
+            }
+        }
+        return results;
+    }
+
+    @Override
+    public List<ExaminationResult> getResultsByCourse(String courseId) throws Exception {
+        List<ExaminationResult> results = new ArrayList<>();
+        String query = "SELECT er.* FROM examination_results er " +
+                      "JOIN enrollments e ON er.enrollment_id = e.enrollment_id " +
+                      "WHERE e.course_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, courseId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapRowToExaminationResult(rs));
+                }
+            }
+        }
+        return results;
+    }
+
+    @Override
+    public List<ExaminationResult> getResultsByEnrollment(String enrollmentId) throws Exception {
+        List<ExaminationResult> results = new ArrayList<>();
+        String query = "SELECT * FROM examination_results WHERE enrollment_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, enrollmentId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapRowToExaminationResult(rs));
+                }
+            }
+        }
+        return results;
+    }
+
+    @Override
+    public List<ExaminationResult> getResultsByStudentSemesterYear(String studentId, int semester, int year) throws Exception {
+        List<ExaminationResult> results = new ArrayList<>();
+        String query = "SELECT er.* FROM examination_results er " +
+                      "JOIN enrollments e ON er.enrollment_id = e.enrollment_id " +
+                      "WHERE e.student_id = ? AND e.semester = ? AND e.year = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, studentId);
+            pstmt.setInt(2, semester);
+            pstmt.setInt(3, year);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapRowToExaminationResult(rs));
+                }
+            }
+        }
+        return results;
+    }
+
+    @Override
+    public List<ExaminationResult> getResultsByCourseSemesterYear(String courseId, int semester, int year) throws Exception {
+        List<ExaminationResult> results = new ArrayList<>();
+        String query = "SELECT er.* FROM examination_results er " +
+                      "JOIN enrollments e ON er.enrollment_id = e.enrollment_id " +
+                      "WHERE e.course_id = ? AND e.semester = ? AND e.year = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, courseId);
+            pstmt.setInt(2, semester);
+            pstmt.setInt(3, year);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapRowToExaminationResult(rs));
+                }
+            }
+        }
+        return results;
+    }
+
+    @Override
+    public double getAverageScoreByStudent(String studentId) throws Exception {
+        String query = "SELECT AVG(er.score) as avg_score FROM examination_results er " +
+                      "JOIN enrollments e ON er.enrollment_id = e.enrollment_id " +
+                      "WHERE e.student_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, studentId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getDouble("avg_score");
+                }
+            }
+        }
+        return 0.0;
+    }
+
+    @Override
+    public double getAverageScoreByCourse(String courseId) throws Exception {
+        String query = "SELECT AVG(er.score) as avg_score FROM examination_results er " +
+                      "JOIN enrollments e ON er.enrollment_id = e.enrollment_id " +
+                      "WHERE e.course_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, courseId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getDouble("avg_score");
+                }
+            }
+        }
+        return 0.0;
+    }
+
+    private ExaminationResult mapRowToExaminationResult(ResultSet rs) throws SQLException {
+        return new ExaminationResult(
+                rs.getString("result_id"),
+                rs.getString("enrollment_id"),
+                rs.getDouble("score"),
+                rs.getString("grade"),
+                rs.getDate("exam_date").toLocalDate()
+        );
+    }
+}

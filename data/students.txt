@@ -1,0 +1,2 @@
+CHUKA/COMP/2023/001,Alice,Smith,2002-09-01,Computer Science,1,1,Active
+CHUKA/COMP/2023/002,Bob,Johnson,2001-03-15,Computer Science,1,1,Active

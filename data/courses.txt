@@ -1,0 +1,3 @@
+CSCI223,Introduction to Java Programming,3,Computer Science
+MATH210,Calculus I,4,Mathematics
+PHY101,Physics for Engineers,3,Physics
